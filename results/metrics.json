@@ -1,0 +1,85 @@
+{
+  "scope": "Synthetic hourly linear single-hub dispatch; research prototype",
+  "configuration": {
+    "output": "outputs/demo",
+    "train": 96,
+    "horizon": 12,
+    "epochs": 100,
+    "pretrain_epochs": 60,
+    "ensemble": 3,
+    "seed": 42
+  },
+  "environment": {
+    "python": "3.12.7",
+    "numpy": "1.26.4",
+    "scipy": "1.13.1",
+    "torch": "2.12.0+cpu",
+    "platform": "Windows-11-10.0.26200-SP0"
+  },
+  "conformal": {
+    "alpha": 0.1,
+    "calibration_episodes": 24,
+    "raw_dispatch_simultaneous_radius_in_1mw_1mwh_units": 10.197270649318039
+  },
+  "ensemble_inference_ms_per_episode": 0.13678333683249852,
+  "test": {
+    "raw_mae_mw": 1.152823225224191,
+    "repaired_mae_mw": 1.0060277993359075,
+    "raw_soc_mae_mwh": 1.502196271133108,
+    "raw_balance_max_mw": 5.924587305787217,
+    "raw_feasible_fraction": 0.0,
+    "repaired_balance_max_mw": 3.552713678800501e-15,
+    "repaired_storage_max_mwh": 1.7763568394002505e-15,
+    "repaired_bound_max_mw": 0.0,
+    "repaired_cost_gap_mean_pct": 14.45052410211696,
+    "repair_ms_per_episode": 3.1454416506070024,
+    "solver_ms_per_episode": 0.7924958481453359,
+    "raw_interval_episode_coverage": 1.0,
+    "ensemble_std_mean_mw": 0.20968416793838082,
+    "ensemble_soc_std_mean_mwh": 0.2861801860928379
+  },
+  "stress": {
+    "raw_mae_mw": 1.4973202119334414,
+    "repaired_mae_mw": 1.2902790535879058,
+    "raw_soc_mae_mwh": 2.3099360273048717,
+    "raw_balance_max_mw": 7.239863541288872,
+    "raw_feasible_fraction": 0.0,
+    "repaired_balance_max_mw": 3.9968028886505635e-15,
+    "repaired_storage_max_mwh": 8.881784197001252e-16,
+    "repaired_bound_max_mw": 0.0,
+    "repaired_cost_gap_mean_pct": 22.989954010430168,
+    "repair_ms_per_episode": 2.7042333385907114,
+    "solver_ms_per_episode": 0.8456125118148824,
+    "raw_interval_episode_coverage": 0.75,
+    "ensemble_std_mean_mw": 0.4889519254730942,
+    "ensemble_soc_std_mean_mwh": 0.5384141579674133
+  },
+  "scratch_baseline": {
+    "raw_mae_mw": 1.1554124197417615,
+    "repaired_mae_mw": 0.9895878163042515,
+    "raw_soc_mae_mwh": 1.5642707633310395,
+    "raw_balance_max_mw": 5.779168088248085,
+    "raw_feasible_fraction": 0.0,
+    "repaired_balance_max_mw": 3.552713678800501e-15,
+    "repaired_storage_max_mwh": 1.8318679906315083e-15,
+    "repaired_bound_max_mw": 0.0,
+    "repaired_cost_gap_mean_pct": 16.485595641225725,
+    "repair_ms_per_episode": 3.2278833192928382,
+    "solver_ms_per_episode": 0.7924958481453359
+  },
+  "pretrained_single_member": {
+    "raw_mae_mw": 1.1745364600548913,
+    "repaired_mae_mw": 1.0258045435800485,
+    "raw_soc_mae_mwh": 1.5479948134719923,
+    "raw_balance_max_mw": 6.444189304775529,
+    "raw_feasible_fraction": 0.0,
+    "repaired_balance_max_mw": 3.552713678800501e-15,
+    "repaired_storage_max_mwh": 1.609823385706477e-15,
+    "repaired_bound_max_mw": 0.0,
+    "repaired_cost_gap_mean_pct": 17.25364836252167,
+    "repair_ms_per_episode": 3.080208334722556,
+    "solver_ms_per_episode": 0.7924958481453359
+  },
+  "pretraining_note": "Scratch uses equal supervised steps; pretraining adds compute. Single-seed pilot, not proof of transfer benefit.",
+  "dataset_sha256": "5993a8f74ef75ce85649170b6caba9b119e232fa28f579b9b2e9e447236f6a1a"
+}
