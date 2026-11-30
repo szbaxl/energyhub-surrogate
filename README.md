@@ -6,6 +6,8 @@ A runnable research prototype connecting electricity, heat, gas, hydrogen and ba
 
 [中文说明](README.zh-CN.md) · [Mathematical model](docs/methodology.md) · [Data contract](docs/data.md) · [Thesis alignment](docs/research-alignment.md) · [Measured results](results/benchmark.md)
 
+**New: [Bayesian dispatch + actual TinyTimeMixer fine-tuning](docs/bnn-ttm.md).** The repository includes a variational BNN, a real fine-tuning run on IBM's official TTM weights, ready-to-load checkpoints and [measured before/after results](results/bnn-ttm.md). TTM serves upstream forecasting; the BNN serves optimization surrogacy.
+
 ## What works today
 
 - Synthetic scenario generation with varied loads, weather proxies, prices and equipment capacities.
@@ -16,6 +18,8 @@ A runnable research prototype connecting electricity, heat, gas, hydrogen and ba
 - Checkpoint export, standalone inference, reproducible metrics and GitHub Actions tests.
 
 This is a **foundation-model research starting point**, not a pretrained foundation model. It uses a single energy-hub structure with varied parameters, not a corpus of European network topologies. It does not claim AC-OPF, gas-pressure feasibility, HIL validation or real-time control readiness.
+
+The optional TTM route fine-tunes an existing pretrained time-series foundation model; the dispatch models themselves are not pretrained multi-energy foundation models.
 
 ```mermaid
 flowchart LR
@@ -84,5 +88,7 @@ results/                  measured pilot metrics and interpretation
 Next research steps are real-data ingestion with provenance, graph-based topology generalization, multi-seed transfer experiments, stronger prescriptive losses and external simulator/controller validation. These are planned directions, not implemented capabilities.
 
 ## Publishing your copy
+
+For a background-only upload using credentials already stored by Git Credential Manager, run `python scripts/publish_background.py --owner YOUR_ACCOUNT --repository energyhub-surrogate`. It creates a private repository by default, pushes without opening browser windows and verifies the remote commit. Account authorization must already exist locally.
 
 After installing the official [GitHub CLI](https://cli.github.com/) and completing `gh auth login`, run `./scripts/publish.ps1` from PowerShell to create and push a private repository. Pass `-Public` only if you want a public repository. The script stops when an origin already exists so that the destination can be reviewed before retrying. Publishing requires your own GitHub account authorization.

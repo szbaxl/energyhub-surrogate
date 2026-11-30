@@ -1,0 +1,44 @@
+{
+  "configuration": {
+    "train": 192,
+    "horizon": 12,
+    "epochs": 400,
+    "samples": 64,
+    "seed": 42,
+    "output": "outputs/bnn"
+  },
+  "method": "mean-field Gaussian variational weights; analytic KL",
+  "torch": "2.12.0+cpu",
+  "calibration_multiplier": 245.53490809591437,
+  "uncertainty": "Weight-posterior spread only; intervals calibrated independently. No learned aleatoric noise.",
+  "test": {
+    "raw_mae_mw": 1.2149204392377764,
+    "repaired_mae_mw": 1.0548106465977096,
+    "raw_soc_mae_mwh": 2.1820073394563027,
+    "raw_balance_max_mw": 10.930222286227133,
+    "raw_feasible_fraction": 0.0,
+    "repaired_balance_max_mw": 5.329070518200751e-15,
+    "repaired_storage_max_mwh": 1.5508427875232655e-15,
+    "repaired_bound_max_mw": 0.0,
+    "repaired_cost_gap_mean_pct": 8.282870707611293,
+    "repair_ms_per_episode": 3.176487506910538,
+    "solver_ms_per_episode": 1.0122374951606616,
+    "simultaneous_episode_coverage": 0.8333333333333334,
+    "mean_flow_interval_width_mw": 148.09715297798047
+  },
+  "stress": {
+    "raw_mae_mw": 2.3853432211926764,
+    "repaired_mae_mw": 2.29228934530779,
+    "raw_soc_mae_mwh": 3.365383353832131,
+    "raw_balance_max_mw": 19.903876004885795,
+    "raw_feasible_fraction": 0.0,
+    "repaired_balance_max_mw": 5.329070518200751e-15,
+    "repaired_storage_max_mwh": 1.801510329801914e-15,
+    "repaired_bound_max_mw": 0.0,
+    "repaired_cost_gap_mean_pct": 19.53377316015038,
+    "repair_ms_per_episode": 2.7962333406321704,
+    "solver_ms_per_episode": 1.20612499207103,
+    "simultaneous_episode_coverage": 0.375,
+    "mean_flow_interval_width_mw": 188.42680898869287
+  }
+}

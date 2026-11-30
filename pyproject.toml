@@ -11,6 +11,8 @@ dependencies = ["numpy>=1.24,<3", "scipy>=1.11,<2", "torch>=2.2,<3"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8,<10"]
+ttm = ["granite-tsfm==0.2.28", "transformers==4.49.0", "huggingface-hub>=0.26,<1",
+       "datasets==3.6.0", "pyarrow==19.0.1", "deprecated>=1.2,<2", "wrapt<2"]
 
 [project.scripts]
 energyhub-demo = "energyhub.demo:main"

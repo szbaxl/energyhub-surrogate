@@ -1,0 +1,7 @@
+{
+  "files_sha256": {
+    "bnn/bnn.pt": "98647347117f4f3bc52aa3c2fdcbdf70618e8dbfa7c45db07fc0beb3e039f9b2",
+    "ttm/model.safetensors": "9d50dff9160c84ae1a806c7de5b5cf769d4631e45e27454e1262f812f3cf1e07",
+    "ttm/scaler.npz": "c517efa697e1fcad7dff77eb26b52a5135e714ce016257ebc200eeb22dd2bb42"
+  }
+}

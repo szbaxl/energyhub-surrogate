@@ -1,0 +1,10 @@
+{
+  "model_id": "ibm-granite/granite-timeseries-ttm-r2",
+  "revision": "d6a79570cac0f33d526601cd3a0fc7c80a8f9a2f",
+  "license": "Apache-2.0",
+  "sha256": {
+    "config.json": "5e2367547c103e92cb8ebc63cbd5ad4d7bf83facad5a2a2ec261fa770ed659d5",
+    "model.safetensors": "a706726a7eb01bbcb42994b7dcb3c06ea9557898dbae8d480eb04fe8ccb89710",
+    "README.md": "e20234ff1a9eec054fd643d5ef7a4683857c8b24c7b00b466a9f55b6e22728ff"
+  }
+}

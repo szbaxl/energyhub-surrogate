@@ -1,0 +1,166 @@
+{
+  "configuration": {
+    "model_path": "vendor-cache/ttm",
+    "output": "outputs/ttm",
+    "train": 32,
+    "epochs": 12,
+    "batch_size": 4,
+    "learning_rate": 0.0001,
+    "seed": 42
+  },
+  "pretrained_source": {
+    "model_id": "ibm-granite/granite-timeseries-ttm-r2",
+    "revision": "d6a79570cac0f33d526601cd3a0fc7c80a8f9a2f",
+    "license": "Apache-2.0",
+    "sha256": {
+      "config.json": "5e2367547c103e92cb8ebc63cbd5ad4d7bf83facad5a2a2ec261fa770ed659d5",
+      "model.safetensors": "a706726a7eb01bbcb42994b7dcb3c06ea9557898dbae8d480eb04fe8ccb89710",
+      "README.md": "e20234ff1a9eec054fd643d5ef7a4683857c8b24c7b00b466a9f55b6e22728ff"
+    }
+  },
+  "loading_info": {
+    "missing_keys": [],
+    "unexpected_keys": [],
+    "mismatched_keys": [],
+    "error_msgs": []
+  },
+  "torch": "2.12.0+cpu",
+  "transformers": "4.49.0",
+  "total_parameters": 805280,
+  "trainable_parameters": 289696,
+  "changed_pretrained_tensors": 36,
+  "changed_parameter_names": [
+    "decoder.adapter.weight",
+    "decoder.adapter.bias",
+    "decoder.decoder_block.mixers.0.patch_mixer.norm.norm.weight",
+    "decoder.decoder_block.mixers.0.patch_mixer.norm.norm.bias",
+    "decoder.decoder_block.mixers.0.patch_mixer.mlp.fc1.weight",
+    "decoder.decoder_block.mixers.0.patch_mixer.mlp.fc1.bias",
+    "decoder.decoder_block.mixers.0.patch_mixer.mlp.fc2.weight",
+    "decoder.decoder_block.mixers.0.patch_mixer.mlp.fc2.bias",
+    "decoder.decoder_block.mixers.0.patch_mixer.gating_block.attn_layer.weight",
+    "decoder.decoder_block.mixers.0.patch_mixer.gating_block.attn_layer.bias",
+    "decoder.decoder_block.mixers.0.feature_mixer.norm.norm.weight",
+    "decoder.decoder_block.mixers.0.feature_mixer.norm.norm.bias",
+    "decoder.decoder_block.mixers.0.feature_mixer.mlp.fc1.weight",
+    "decoder.decoder_block.mixers.0.feature_mixer.mlp.fc1.bias",
+    "decoder.decoder_block.mixers.0.feature_mixer.mlp.fc2.weight",
+    "decoder.decoder_block.mixers.0.feature_mixer.mlp.fc2.bias",
+    "decoder.decoder_block.mixers.0.feature_mixer.gating_block.attn_layer.weight",
+    "decoder.decoder_block.mixers.0.feature_mixer.gating_block.attn_layer.bias",
+    "decoder.decoder_block.mixers.1.patch_mixer.norm.norm.weight",
+    "decoder.decoder_block.mixers.1.patch_mixer.norm.norm.bias",
+    "decoder.decoder_block.mixers.1.patch_mixer.mlp.fc1.weight",
+    "decoder.decoder_block.mixers.1.patch_mixer.mlp.fc1.bias",
+    "decoder.decoder_block.mixers.1.patch_mixer.mlp.fc2.weight",
+    "decoder.decoder_block.mixers.1.patch_mixer.mlp.fc2.bias",
+    "decoder.decoder_block.mixers.1.patch_mixer.gating_block.attn_layer.weight",
+    "decoder.decoder_block.mixers.1.patch_mixer.gating_block.attn_layer.bias",
+    "decoder.decoder_block.mixers.1.feature_mixer.norm.norm.weight",
+    "decoder.decoder_block.mixers.1.feature_mixer.norm.norm.bias",
+    "decoder.decoder_block.mixers.1.feature_mixer.mlp.fc1.weight",
+    "decoder.decoder_block.mixers.1.feature_mixer.mlp.fc1.bias",
+    "decoder.decoder_block.mixers.1.feature_mixer.mlp.fc2.weight",
+    "decoder.decoder_block.mixers.1.feature_mixer.mlp.fc2.bias",
+    "decoder.decoder_block.mixers.1.feature_mixer.gating_block.attn_layer.weight",
+    "decoder.decoder_block.mixers.1.feature_mixer.gating_block.attn_layer.bias",
+    "head.base_forecast_block.weight",
+    "head.base_forecast_block.bias"
+  ],
+  "best_validation_epoch": 12,
+  "training_seconds": 2.58392260002438,
+  "task": "8-channel energy forecasting, 512 past hours -> 96 future hours; synthetic independent episodes",
+  "test": {
+    "zero_shot": {
+      "mae_by_channel": {
+        "electric_load": 0.26185837388038635,
+        "heat_load": 0.3301355838775635,
+        "gas_load": 0.06476742029190063,
+        "h2_load": 0.035919707268476486,
+        "renewable_available": 0.44301584362983704,
+        "electricity_price": 2.109346389770508,
+        "gas_price": 1.3025552034378052,
+        "h2_price": 5.453617572784424
+      },
+      "standardized_mae": 0.3488902747631073
+    },
+    "fine_tuned": {
+      "mae_by_channel": {
+        "electric_load": 0.1355576068162918,
+        "heat_load": 0.14009320735931396,
+        "gas_load": 0.026263168081641197,
+        "h2_load": 0.01829497702419758,
+        "renewable_available": 0.34029290080070496,
+        "electricity_price": 1.0337215662002563,
+        "gas_price": 0.29485461115837097,
+        "h2_price": 1.1565215587615967
+      },
+      "standardized_mae": 0.11566600948572159
+    },
+    "seasonal_naive_24h": {
+      "mae_by_channel": {
+        "electric_load": 0.7326014637947083,
+        "heat_load": 0.8970763683319092,
+        "gas_load": 0.17324329912662506,
+        "h2_load": 0.0934949591755867,
+        "renewable_available": 0.3378671705722809,
+        "electricity_price": 5.737694263458252,
+        "gas_price": 2.309680700302124,
+        "h2_price": 9.151371002197266
+      },
+      "standardized_mae": 0.6946964263916016
+    },
+    "dispatch_bridge": {
+      "scope": "Exact LP on the first 12 forecast hours, not a learned optimization surrogate",
+      "mean_actual_balance_max_mw": 0.39384028315544123,
+      "max_forecast_balance_max_mw": 3.552713678800501e-15
+    }
+  },
+  "stress": {
+    "zero_shot": {
+      "mae_by_channel": {
+        "electric_load": 0.25845399498939514,
+        "heat_load": 0.41468724608421326,
+        "gas_load": 0.06374365091323853,
+        "h2_load": 0.03486117720603943,
+        "renewable_available": 0.44940638542175293,
+        "electricity_price": 3.4077489376068115,
+        "gas_price": 1.202523112297058,
+        "h2_price": 5.260305404663086
+      },
+      "standardized_mae": 0.3500784933567047
+    },
+    "fine_tuned": {
+      "mae_by_channel": {
+        "electric_load": 0.12995286285877228,
+        "heat_load": 0.15614454448223114,
+        "gas_load": 0.026380978524684906,
+        "h2_load": 0.017352689057588577,
+        "renewable_available": 0.33751180768013,
+        "electricity_price": 1.426560878753662,
+        "gas_price": 0.2944459617137909,
+        "h2_price": 1.2739856243133545
+      },
+      "standardized_mae": 0.12053954601287842
+    },
+    "seasonal_naive_24h": {
+      "mae_by_channel": {
+        "electric_load": 0.6088197231292725,
+        "heat_load": 1.0671664476394653,
+        "gas_load": 0.1549120396375656,
+        "h2_load": 0.08221010863780975,
+        "renewable_available": 0.32172176241874695,
+        "electricity_price": 8.61000919342041,
+        "gas_price": 2.049006700515747,
+        "h2_price": 8.059191703796387
+      },
+      "standardized_mae": 0.6544656157493591
+    },
+    "dispatch_bridge": {
+      "scope": "Exact LP on the first 12 forecast hours, not a learned optimization surrogate",
+      "mean_actual_balance_max_mw": 0.42571619153022777,
+      "max_forecast_balance_max_mw": 4.440892098500626e-15
+    }
+  },
+  "dataset_sha256": "23e45661331b5bf9b09ad959366b05b7beed2fdd87232262b99f90612a0f6007"
+}

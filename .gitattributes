@@ -1,0 +1,4 @@
+* text=auto
+*.pt binary
+*.npz binary
+*.safetensors binary

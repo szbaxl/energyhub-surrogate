@@ -2,6 +2,8 @@
 
 The project targets the intersection of optimization, machine learning and coupled energy systems. Its scope is deliberately narrower than a complete doctoral research program.
 
+The implemented extensions now include a variational Bayesian dispatch model and real adaptation of the thesis-mentioned IBM TinyTimeMixer model. See [BNN/TTM methods](bnn-ttm.md) for task separation and [measured results](../results/bnn-ttm.md). TTM forecasts operational inputs; it does not directly approximate network optimization.
+
 | Thesis theme | Implemented evidence | Remaining research |
 |---|---|---|
 | Dataset construction | Seeded operational scenarios, optimizer labels, recorded schema and provenance | Licensed real infrastructure datasets, network diversity, failure taxonomy |

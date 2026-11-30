@@ -23,9 +23,18 @@ def main():
     features = np.load(args.features, allow_pickle=False)
     p = build_problem(features)
     x = (torch.tensor(features, dtype=torch.float32)-checkpoint["mean"].float())/checkpoint["std"].float()
-    model = Surrogate()
+    if "horizon" in checkpoint:
+        from .bnn import BayesianDispatch, posterior_samples
+        model = BayesianDispatch(checkpoint["horizon"], checkpoint["width"])
+        if len(features) != checkpoint["horizon"]:
+            raise ValueError("BNN episode length must match its training horizon")
+    else:
+        model = Surrogate()
     model.load_state_dict(checkpoint["state_dict"])
-    raw = predict(model, x.unsqueeze(0), [p])[0]
+    if "horizon" in checkpoint:
+        raw = posterior_samples(model, x.unsqueeze(0), [p], samples=64).mean(0)[0]
+    else:
+        raw = predict(model, x.unsqueeze(0), [p])[0]
     fixed, elapsed = repair(p, raw)
     output = Path(args.output)
     output.parent.mkdir(parents=True, exist_ok=True)
