@@ -22,6 +22,11 @@ def main():
     root = Path(__file__).resolve().parents[1]
     env = os.environ.copy()
     env.update(GIT_TERMINAL_PROMPT="0", GCM_INTERACTIVE="never")
+    # urllib detects the Windows system proxy; Git only reads explicit settings.
+    # Forward it to this subprocess without changing global Git/network settings.
+    proxies = urllib.request.getproxies()
+    if proxies.get("https"):
+        env.setdefault("HTTPS_PROXY", proxies["https"])
     def git(*commands, **kwargs):
         return subprocess.run(["git", *commands], cwd=root, env=env, text=True, **kwargs)
     if git("status", "--porcelain", capture_output=True, check=True).stdout.strip():
