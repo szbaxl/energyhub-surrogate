@@ -1,10 +1,10 @@
-# Methodology and assumptions
+# Dispatch model and training
 
-## Dispatch model
+## Equations
 
-Each episode is a sequence of one-hour intervals. Electricity, heat, gas and hydrogen meet at a single hub. Flows are nonnegative and bounded by device capacities; fuels use lower-heating-value energy units. Flows are MW, battery energy is MWh and prices are EUR/MWh. Costs sum hourly imports and a EUR 0.5/MWh battery throughput charge. There are no export revenues or negative prices.
+Each episode contains one-hour intervals. Electricity, heat, gas and hydrogen meet at one hub. Flows are nonnegative and capacity-bounded. Fuel energy uses lower heating values. Flow units are MW, battery energy is MWh, and prices are EUR/MWh. The objective sums hourly import costs and a EUR 0.5/MWh battery-throughput charge. Prices are nonnegative and exports earn no revenue.
 
-At each interval, with `chp` and `boiler` denoting gas input, `hp` and `ely` denoting electric input, and `fc` denoting electric output:
+With `chp` and `boiler` as gas input, `hp` and `ely` as electric input, and `fc` as electric output:
 
 ```text
 grid + 0.4 chp + fc + renewable + discharge - hp - ely - charge = electric_load
@@ -15,35 +15,35 @@ soc[t] - soc[t-1] - 0.95 charge + discharge/0.95 = 0
 soc[initial] = soc[final] = 0.5 battery_energy
 ```
 
-`renewable <= renewable_available` allows curtailment. Imported hydrogen has a fixed demo limit of 100 MW. The gas balance covers native gas demand and conversion demand. Battery power and energy limits are constant within each episode; other capacity inputs can be time-varying. The synthetic generator samples capacities once per episode.
+`renewable <= renewable_available` permits curtailment. Hydrogen imports have a 100 MW limit. Battery power and energy limits stay constant within an episode. Other capacities may vary by hour, though the generator samples them once per episode.
 
-This is a continuous linear relaxation: it does not enforce binary commitment, minimum up/down time, ramps, or exclusive battery charging/discharging. Positive prices and losses often discourage simultaneous charge/discharge, but exclusivity is not guaranteed for repaired dispatch. There is no gas/hydrogen blending, hydrogen storage, hydraulic/thermal network, AC network or contingency model.
+The continuous LP omits unit commitment, minimum up/down times, ramps and exclusive charging/discharging. Positive prices and losses discourage simultaneous charging and discharging but do not prohibit it, especially after repair. Network flows, gas/hydrogen blending, hydrogen storage and contingencies are outside the model.
 
-## Learning pipeline
+## Learning
 
-1. Generate independently seeded unlabeled, train, calibration, test and stress episode sets.
-2. Solve train episodes with SciPy `linprog(method="highs")` to obtain dispatch labels. Calibration/test/stress labels are used only for evaluation/calibration.
-3. Fit feature standardization using unlabeled and train features only.
-4. Pretrain a two-layer, width-48 Transformer by reconstructing 25% randomly masked feature entries. A separate mask channel distinguishes missing input from zero-valued input. A temporal positional encoding supplies ordering.
-5. Fine-tune with normalized supervised dispatch error plus a weight-0.1 squared equality residual loss. A sigmoid times capacity gives bounded outputs; exact zero bounds remain zero. Physics residuals are numerically scaled by 10 MW / 10 MWh according to equation type. No explicit optimization-cost term is used in the learning loss.
-6. Average independently initialized ensemble members. Use their standard deviation as a descriptive uncertainty signal, not a calibrated probability.
-7. Apply minimum scaled L1 repair: minimize `sum_j |dispatch_j - prediction_j| / max(upper_j, 1)` subject to all dispatch LP constraints. Auxiliary absolute-value variables make this another LP. Cost is measured after repair, not minimized by repair.
+1. Generate independently seeded unlabeled, training, calibration, test and stress episodes.
+2. Obtain dispatch labels with SciPy `linprog(method="highs")`. Calibration and test labels are reserved for calibration and evaluation.
+3. Fit feature scaling on unlabeled and training features.
+4. Pretrain a two-layer, width-48 Transformer by reconstructing 25% masked feature entries. A mask channel distinguishes missing values from zeros; positional encoding supplies temporal order.
+5. Fine-tune with normalized dispatch error and `0.1 * equality_residual_MSE`. Sigmoid outputs are multiplied by capacity, with zero bounds preserved. Residuals are scaled by 10 MW or 10 MWh. The loss contains no dispatch-cost term.
+6. Average independently initialized members and record their standard deviation.
+7. Repair predictions by minimizing `sum_j |dispatch_j - prediction_j| / max(upper_j, 1)` subject to the dispatch LP constraints. Auxiliary variables represent absolute values. Repair minimizes distance to the prediction, then its operating cost is measured separately.
 
-The self-supervised objective learns temporal context and feature correlations. It does not explicitly learn graph topology and does not prove transfer to new infrastructures. The current architecture's operation is transparent in code, but that is not a completed explainability method.
+Masked reconstruction learns temporal and feature correlations within the hub schema. Topology generalization and dedicated explanation methods are not evaluated.
 
-## Calibration
+## Conformal intervals
 
-For each of 24 independent calibration episodes, compute the maximum absolute raw prediction error across all hours and action channels. Flow channels use a reference unit of 1 MW; SOC uses 1 MWh. The resulting score is dimensionless with those chosen units. Select rank `ceil((n+1)(1-alpha))`, with `alpha=0.1`. If the rank exceeds `n`, the radius is infinite rather than claiming an unsupported finite interval.
+For each of 24 calibration episodes, use the maximum absolute raw prediction error across hours and channels. Reference units are 1 MW for flows and 1 MWh for SOC. Select rank `ceil((n+1)(1-alpha))` with `alpha=0.1`; a rank above `n` gives an infinite radius.
 
-The returned radius defines simultaneous intervals for the raw dispatch episode. It is not calibrated for repaired predictions. Finite-sample conformal coverage relies on exchangeability; cold/high-price stress cases violate the calibration distribution assumption. A wide interval can cover well while being operationally uninformative. Only 24 evaluation episodes give a noisy estimate of coverage.
+The radius defines a simultaneous interval for a raw dispatch episode. Coverage relies on exchangeability and does not transfer automatically to repaired predictions or shifted distributions. The cold/high-price stress split tests this limitation. Coverage and interval width are both reported; 24 evaluation episodes give a coarse estimate.
 
-## Evaluation protocol
+## Metrics and comparisons
 
-- Flow MAE excludes SOC; SOC MAE is reported separately in MWh.
-- Feasibility requires all balances, storage transitions, terminal SOC and bounds to be within `1e-6` in the corresponding MW/MWh units. Raw and repaired feasibility are assessed separately.
+- Flow MAE excludes SOC; SOC MAE is reported in MWh.
+- Feasibility requires balances, storage transitions, terminal SOC and bounds within `1e-6` in MW/MWh. Raw and repaired predictions are checked separately.
 - Cost gap is `(repaired_cost - optimal_cost) / max(abs(optimal_cost), 1)`.
-- Inference time is warm batched ensemble inference divided by the test episode count. It includes forward passes and simple array conversion, but excludes feature construction, normalization, loading, repair and training. It is not isolated real-time single-episode latency.
-- Solver and repair measurements are individual-episode wall times, not batched inference measurements. Tiny-case timing can be dominated by overhead. No fair full-system acceleration claim follows from these values.
-- The scratch baseline uses the same architecture, supervised steps, physics weight and seed as pretrained member zero. Compare it with `pretrained_single_member` before considering ensemble effects. Pretraining adds compute, so this is not an equal-total-compute comparison.
+- Warm batched ensemble time is divided by test-episode count. It includes forward passes and array conversion, excluding feature construction, scaling, loading, repair and training. It measures amortized batch throughput.
+- Solver and repair times are measured per episode. They include different overheads from batched neural inference.
+- The scratch model shares architecture, supervised steps, physics weight and seed with pretrained member zero. Compare those single models before the ensemble. Pretraining adds computation, so total budgets differ.
 
-Single-seed results are exploratory. A larger study should add multiple seeds, data-efficiency curves, held-out device/topology families, equal-compute ablations, prescriptive cost losses and a fixed real-system test benchmark.
+Results use one training seed. Follow-up comparisons should include repeated seeds, label-count curves, held-out device/topology families and matched total compute. Decision-cost losses and real-system tests would address gaps beyond prediction error.

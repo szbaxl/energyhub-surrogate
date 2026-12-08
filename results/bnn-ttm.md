@@ -1,10 +1,10 @@
-# BNN and actual TTM fine-tuning: measured pilot
+# BNN and TinyTimeMixer results
 
-Date: 2026-11-30. All numbers below come from the included [BNN metrics](bnn-metrics.json) and [TTM metrics](ttm-metrics.json). All training and evaluation data is synthetic. The tasks and data differ; these are not architecture rankings.
+Run date: 2026-11-30. Metrics are in [bnn-metrics.json](bnn-metrics.json) and [ttm-metrics.json](ttm-metrics.json). Both tasks use synthetic data, with separate datasets and evaluation criteria.
 
-## Bayesian dispatch surrogate
+## Bayesian dispatch
 
-192 training episodes, 24 calibration episodes, 24 test episodes, 24 stress episodes; 12 hourly steps; 400 training epochs and 64 posterior weight draws.
+The BNN uses 192 training episodes, 24 calibration episodes, 24 test episodes and 24 stress episodes. Each episode has 12 hourly steps. Training runs for 400 epochs; inference uses 64 weight draws.
 
 | Metric | Test | Stress |
 |---|---:|---:|
@@ -15,11 +15,11 @@ Date: 2026-11-30. All numbers below come from the included [BNN metrics](bnn-met
 | Raw simultaneous interval episode coverage | 83.3% | 37.5% |
 | Mean flow interval width (MW) | 148.10 | 188.43 |
 
-Intervals are currently too broad to be operationally useful, and stress coverage is poor despite their width. Approximate weight uncertainty does not adequately represent systematic bias or arbitrary distribution shifts. The strict raw feasibility fraction is zero; feasibility is obtained through the LP repair. This is a functioning BNN baseline, not a claim of reliable operational uncertainty estimates.
+Intervals are broad, yet stress coverage is only 37.5%. The current weight-uncertainty approximation misses substantial bias and distribution shift. Raw feasible fraction is zero under the strict criterion; the LP repair enforces the hub constraints.
 
-## Fine-tuned IBM TinyTimeMixer
+## TinyTimeMixer fine-tuning
 
-Model: `ibm-granite/granite-timeseries-ttm-r2`, immutable revision `d6a79570cac0f33d526601cd3a0fc7c80a8f9a2f`. 805,280 total parameters; 289,696 trainable parameters; **36 original pretrained tensors changed**. Decoder and prediction head were adapted for 12 epochs; the frozen backbone was retained. Validation chose epoch 12.
+The upstream model is `ibm-granite/granite-timeseries-ttm-r2`, revision `d6a79570cac0f33d526601cd3a0fc7c80a8f9a2f`. It has 805,280 parameters, of which 289,696 are trainable. Decoder and prediction-head adaptation changes 36 pretrained tensors while keeping the backbone frozen. Validation selects epoch 12 of 12.
 
 | Standardized MAE across 8 channels | Test | Stress |
 |---|---:|---:|
@@ -27,8 +27,8 @@ Model: `ibm-granite/granite-timeseries-ttm-r2`, immutable revision `d6a79570cac0
 | Official pretrained checkpoint, zero-shot | 0.3489 | 0.3501 |
 | Same checkpoint after fine-tuning | 0.1157 | 0.1205 |
 
-Test standardized MAE fell by about **66.8%** relative to zero-shot on this synthetic sample. Electric-load MAE fell from 0.262 to 0.136 MW; heat-load MAE from 0.330 to 0.140 MW; electricity-price MAE from 2.109 to 1.034 EUR/MWh. The seasonal baseline remains slightly better on renewable availability (0.338 versus 0.340 MW); adaptation does not win every channel.
+Test standardized MAE falls by 66.8% from zero-shot. Electric-load MAE changes from 0.262 to 0.136 MW, heat-load MAE from 0.330 to 0.140 MW, and electricity-price MAE from 2.109 to 1.034 EUR/MWh. The repeating-day baseline remains slightly better for renewable availability, at 0.338 versus 0.340 MW.
 
-With forecasts passed into a 12-hour exact dispatch LP, forecast-model balance residuals are near numerical precision. Against actual test observations, the average per-episode maximum balance residual is **0.394 MW** (stress: **0.426 MW**). Forecast accuracy helps decisions, but the forecast-to-optimization bridge is not physically feasible under arbitrary realized forecast errors.
+Passing forecasts to the 12-hour dispatch LP gives balance residuals near numerical precision against the forecast inputs. Against observed future loads, the average per-episode maximum residual is 0.394 MW on test and 0.426 MW on stress. Forecast error therefore remains a source of realized imbalance.
 
-The forecasting histories are simple synthetic periodic processes. Multiple seeds, realistic data, topology transfer, online errors and controller/HIL experiments remain necessary before research or operational generalization claims.
+The forecasting histories are simple periodic simulations. Realistic data, repeated seeds and controller tests are needed to evaluate the method beyond this example.

@@ -1,4 +1,4 @@
-"""Independent hourly histories for TSFM fine-tuning; entirely synthetic."""
+"""Generate synthetic hourly histories for time-series fine-tuning."""
 import numpy as np
 
 CHANNELS = ("electric_load", "heat_load", "gas_load", "h2_load", "renewable_available",

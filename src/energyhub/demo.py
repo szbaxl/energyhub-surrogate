@@ -1,4 +1,4 @@
-"""Run the complete CPU benchmark with disjoint episode splits."""
+"""Run the dispatch benchmark with separate episode splits."""
 import argparse
 import hashlib
 import json
@@ -17,7 +17,7 @@ from .physics import ACTIONS, FEATURES, residuals, repair
 
 
 def conformal_radius(truth, prediction, alpha=.1):
-    """Episode-simultaneous absolute error; finite-sample rank with infinity guard."""
+    """Calculate a simultaneous conformal radius from episode errors."""
     scores = np.max(np.abs(truth-prediction), axis=(1, 2))
     rank = math.ceil((len(scores)+1)*(1-alpha))
     return float(np.sort(scores)[rank-1]) if rank <= len(scores) else float("inf")
@@ -52,7 +52,7 @@ def run(args):
     np.random.seed(args.seed)
     out = Path(args.output)
     out.mkdir(parents=True, exist_ok=True)
-    # Independent RNG streams; no time windows from the same episode cross splits.
+    # Separate RNG streams keep episodes in distinct splits.
     splits = {name: scenarios(n, args.horizon, args.seed+i, stress=name == "stress")
               for i, (name, n) in enumerate([("unlabeled", args.train*2), ("train", args.train),
                                              ("calibration", 24), ("test", 24), ("stress", 24)])}
@@ -71,7 +71,7 @@ def run(args):
         pre = pretrain(model, xs["unlabeled"], args.pretrain_epochs)
         tune = fine_tune(model, xs["train"], labeled["train"][1], labeled["train"][0], args.epochs)
         for name in predictions:
-            predict(model, xs[name], labeled[name][0])  # Warm-up not timed.
+            predict(model, xs[name], labeled[name][0])  # Warm up before timing.
             start = time.perf_counter()
             pred = predict(model, xs[name], labeled[name][0])
             elapsed = time.perf_counter()-start

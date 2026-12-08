@@ -1,42 +1,36 @@
 # EnergyHub-Surrogate
 
-**Self-supervised, physics-aware learning for multi-energy dispatch.**
+Dispatch-surrogate examples for an electricity, heat, gas and hydrogen hub with battery storage. Synthetic scenarios are solved with a linear optimizer, then used to train a temporal Transformer or variational BNN. A separate TinyTimeMixer example forecasts the inputs to dispatch.
 
-A runnable research prototype connecting electricity, heat, gas, hydrogen and battery storage. It learns a compact dispatch surrogate from synthetic operational scenarios, then restores feasibility with a constrained optimizer. The focus is the data-to-decision workflow, with a CPU-sized implementation that can be inspected and extended.
+[中文](README.zh-CN.md) · [Model](docs/methodology.md) · [Data schema](docs/data.md) · [Scope](docs/research-alignment.md) · [Results](results/benchmark.md)
 
-[中文说明](README.zh-CN.md) · [Mathematical model](docs/methodology.md) · [Data contract](docs/data.md) · [Thesis alignment](docs/research-alignment.md) · [Measured results](results/benchmark.md)
+## Examples
 
-**New: [Bayesian dispatch + actual TinyTimeMixer fine-tuning](docs/bnn-ttm.md).** The repository includes a variational BNN, a real fine-tuning run on IBM's official TTM weights, ready-to-load checkpoints and [measured before/after results](results/bnn-ttm.md). TTM serves upstream forecasting; the BNN serves optimization surrogacy.
+| Task | Method | Details |
+|---|---|---|
+| Dispatch prediction | Masked-reconstruction pretraining and Transformer fine-tuning | [Methods](docs/methodology.md), [results](results/benchmark.md) |
+| Bayesian dispatch | Variational BNN with Gaussian weight distributions | [Methods](docs/bnn-ttm.md), [results](results/bnn-ttm.md) |
+| Input forecasting | Decoder/head fine-tuning of IBM TinyTimeMixer R2 | [Methods](docs/bnn-ttm.md), [results](results/bnn-ttm.md) |
+| Constraint repair | Scaled L1 projection onto the dispatch LP constraints | [Equations](docs/methodology.md) |
 
-## What works today
-
-- Synthetic scenario generation with varied loads, weather proxies, prices and equipment capacities.
-- A multi-period linear dispatch solver covering CHP, boilers, heat pumps, electrolysis, fuel cells, renewables and battery dynamics.
-- Masked feature reconstruction pretraining with a small temporal Transformer, followed by dispatch regression and balance-residual regularization.
-- A three-member ensemble, held-out episode-level conformal calibration and a separate cold/high-price stress test.
-- Scaled L1 feasibility repair, explicit physical residual checks and comparison against a from-scratch model.
-- Checkpoint export, standalone inference, reproducible metrics and GitHub Actions tests.
-
-This is a **foundation-model research starting point**, not a pretrained foundation model. It uses a single energy-hub structure with varied parameters, not a corpus of European network topologies. It does not claim AC-OPF, gas-pressure feasibility, HIL validation or real-time control readiness.
-
-The optional TTM route fine-tunes an existing pretrained time-series foundation model; the dispatch models themselves are not pretrained multi-energy foundation models.
+The hub includes CHP, a gas boiler, a heat pump, an electrolyzer, a fuel cell, renewables and a battery. All dispatch examples use one linear hub structure with varying loads, prices and capacities.
 
 ```mermaid
 flowchart LR
-    U[Unlabeled synthetic episodes] --> P[Masked reconstruction]
-    S[Independent dispatch episodes] --> LP[Linear optimization labels]
+    U[Unlabeled scenarios] --> P[Masked reconstruction]
+    S[Dispatch scenarios] --> LP[Linear optimization labels]
     P --> T[Transformer fine-tuning]
     LP --> T
     T --> E[Ensemble prediction]
-    C[Separate calibration episodes] --> Q[Conformal error radius]
+    C[Calibration scenarios] --> Q[Conformal error radius]
     E --> Q
     E --> R[Constrained L1 repair]
     R --> V[Balance, storage and cost checks]
 ```
 
-## Quick start
+## Setup and run
 
-Python 3.10+; CPU is sufficient. From the repository root:
+Python 3.10+; CPU is sufficient.
 
 ```bash
 python -m venv .venv
@@ -47,48 +41,41 @@ python -m pytest -q
 python -m energyhub.demo --output outputs/demo
 ```
 
-For a short pipeline check:
+A shorter run:
 
 ```bash
 python -m energyhub.demo --train 8 --horizon 4 --epochs 2 --pretrain-epochs 2 --ensemble 2 --output outputs/smoke
 ```
 
-The default run uses 192 unlabeled episodes, 96 labeled training episodes, and three independent sets of 24 episodes for calibration, testing and stress testing. Each episode has 12 one-hour steps. The demo saves dataset arrays, labels, model checkpoints, loss histories, predictions and `metrics.json`. These generated outputs are excluded from Git; the measured pilot metrics are included under `results/`.
+The default experiment uses 192 unlabeled episodes, 96 labeled training episodes, and 24 episodes each for calibration, testing and stress testing. Each episode has 12 one-hour steps. Outputs include arrays, checkpoints, losses, predictions and `metrics.json`; generated runs are excluded from Git.
 
-To run a saved model on one episode:
+To predict and repair one episode with a saved model:
 
 ```bash
 python -c "import numpy as np; d=np.load('outputs/demo/dataset.npz'); np.save('outputs/demo/episode.npy', d['test'][0])"
 python -m energyhub.infer --checkpoint outputs/demo/member_0.pt --features outputs/demo/episode.npy --output outputs/inference.json
 ```
 
-## Reading the results
+The bundled BNN and fine-tuned TTM can be loaded from `artifacts/`. Their training and inference commands are in [bnn-ttm.md](docs/bnn-ttm.md).
 
-Read raw predictions and repaired dispatch separately. Soft physics penalties do not guarantee equality constraints. Feasibility repair invokes another optimizer and is slower than direct optimization on this tiny model. A surrogate needs larger, harder benchmarks before an end-to-end speedup claim is justified.
+## Results and assumptions
 
-The scratch baseline uses the same architecture, supervised epochs and physics weight. `pretrained_single_member` gives a single-model comparison; ensemble results add both models and compute. One seed and a small synthetic sample do not establish a pretraining advantage. Conformal coverage applies to raw dispatch under exchangeability; it does not guarantee stress-distribution coverage or feasible dispatch.
+Raw neural outputs and repaired dispatch are evaluated separately. The physics penalty leaves balance errors; the repair LP enforces this model's constraints. On the small benchmark, prediction plus repair takes longer than solving dispatch directly.
 
-## Layout
+The single-model comparison uses matched architecture, supervised steps and physics weight. Pretraining adds compute; the ensemble also adds models. Current results use one seed and do not show a consistent pretraining advantage. Conformal intervals apply to raw dispatch under exchangeability; coverage drops on cold/high-price stress cases.
 
-```text
-src/energyhub/physics.py   equations, LP solver, repair and residual checks
-src/energyhub/data.py      reproducible synthetic scenarios and labels
-src/energyhub/model.py     Transformer, pretraining and fine-tuning
-src/energyhub/demo.py      split management, baselines and evaluation
-src/energyhub/infer.py     checkpoint inference and constraint repair
-tests/                    physical invariants and pipeline verification
-docs/                     methods, data schema and research extensions
-results/                  measured pilot metrics and interpretation
-```
+All data is synthetic. The dispatch model uses continuous device operation and omits network flows, pressure constraints, thermal delays and contingencies. TTM is adapted from an external pretrained time-series model; the small dispatch networks are trained within this repository. Real-data tests, topology transfer and controller/HIL validation are listed in [scope and extensions](docs/research-alignment.md).
 
-## Related work and extension routes
+## Files
 
-[LF Energy GridFM](https://gridfm.org/about/) motivates learning reusable representations for power-system tasks. [pandapipes multi-energy networks](https://pandapipes.readthedocs.io/en/latest/multi_energy_nets.html) provides an extension route for coupled network simulation. This repository is independently implemented and has no affiliation with GridFM, PERSEE, PEPR FutuRE or France 2030.
+- `src/energyhub/`: data generation, dispatch solver, models and command-line tools.
+- `tests/`: solver, learning and forecasting checks.
+- `artifacts/`: BNN and fine-tuned TTM weights, checksums and upstream license.
+- `results/`: metrics and experiment reports.
+- `docs/`: equations, data schema and training details.
 
-Next research steps are real-data ingestion with provenance, graph-based topology generalization, multi-seed transfer experiments, stronger prescriptive losses and external simulator/controller validation. These are planned directions, not implemented capabilities.
+## References and license
 
-## Publishing your copy
+[GridFM](https://gridfm.org/about/) · [pandapipes multi-energy networks](https://pandapipes.readthedocs.io/en/latest/multi_energy_nets.html) · [IBM TinyTimeMixer](https://huggingface.co/ibm-granite/granite-timeseries-ttm-r2)
 
-For a background-only upload using credentials already stored by Git Credential Manager, run `python scripts/publish_background.py --owner YOUR_ACCOUNT --repository energyhub-surrogate`. It creates a private repository by default, pushes without opening browser windows and verifies the remote commit. Account authorization must already exist locally.
-
-After installing the official [GitHub CLI](https://cli.github.com/) and completing `gh auth login`, run `./scripts/publish.ps1` from PowerShell to create and push a private repository. Pass `-Public` only if you want a public repository. The script stops when an origin already exists so that the destination can be reviewed before retrying. Publishing requires your own GitHub account authorization.
+Project code is MIT-licensed. TTM-derived weights retain Apache-2.0; the original model card, license and revision are preserved in `artifacts/ttm/`.

@@ -81,10 +81,9 @@ def residuals(problem, dispatch):
 
 
 def repair(problem, prediction):
-    """Minimum scaled L1 distance subject to all constraints of this LP.
+    """Project onto the dispatch LP constraints using scaled L1 distance.
 
-    This calls an optimizer; feasibility applies only to the simplified model.
-    No claim is made that projection is faster than directly solving dispatch.
+    This solves a separate LP with the same balance, storage and bound constraints.
     """
     y = np.asarray(prediction).ravel()
     if y.shape != problem.upper.shape or not np.isfinite(y).all():

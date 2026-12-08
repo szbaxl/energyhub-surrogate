@@ -1,4 +1,4 @@
-"""Synthetic independent daily episodes; no external data is downloaded."""
+"""Generate independent synthetic dispatch episodes."""
 import numpy as np
 from .physics import build_problem, solve
 

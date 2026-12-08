@@ -1,4 +1,4 @@
-"""Variational Bayesian neural network; stochastic weights, not MC dropout."""
+"""Variational Bayesian network for energy-hub dispatch."""
 import argparse
 import json
 import math

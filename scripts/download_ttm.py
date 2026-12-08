@@ -1,4 +1,4 @@
-"""Download a pinned, public official TTM snapshot without browser interaction."""
+"""Download the pinned IBM TinyTimeMixer snapshot."""
 import argparse
 import hashlib
 import json

@@ -1,4 +1,4 @@
-"""Fine-tune actual IBM TinyTimeMixer weights for upstream energy forecasting."""
+"""Fine-tune IBM TinyTimeMixer for energy-input forecasting."""
 import argparse
 import copy
 import hashlib
@@ -21,7 +21,7 @@ def forecast_metrics(truth, pred, std):
 
 
 def forecast_to_dispatch(prediction, actual):
-    """Exact LP on forecasts; actual-load residual demonstrates forecast risk."""
+    """Solve dispatch on forecasts and check balances against realized loads."""
     results = []
     for pred, truth in zip(prediction, actual):
         h = min(12, len(pred))
@@ -40,7 +40,7 @@ def forecast_to_dispatch(prediction, actual):
 
 
 def run(args):
-    # Optional imports: the BNN and base project do not need transformers.
+    # Load optional forecasting dependencies only when needed.
     os.environ.setdefault("USE_TF", "0")
     os.environ.setdefault("USE_FLAX", "0")
     from tsfm_public import TinyTimeMixerForPrediction
@@ -79,7 +79,7 @@ def run(args):
         return np.concatenate(parts)*std+mean
 
     zero = {k: predict(k) for k in ("test", "stress")}
-    # Update pretrained decoder and forecast head; preserve the pretrained backbone.
+    # Fine-tune the decoder and head with the backbone frozen.
     for name, parameter in model.named_parameters():
         parameter.requires_grad_(not name.startswith("backbone."))
     initial = {name: p.detach().clone() for name, p in model.named_parameters() if p.requires_grad}

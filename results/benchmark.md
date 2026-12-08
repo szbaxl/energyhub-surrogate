@@ -1,12 +1,12 @@
-# Measured pilot benchmark
+# Dispatch benchmark
 
-Run date: 2026-11-30. This is an actual local CPU run, not illustrative output. Exact configuration, environment, file checksum and timings are in [metrics.json](metrics.json).
+Run date: 2026-11-30. Configuration, environment, dataset checksum and timings are in [metrics.json](metrics.json).
 
 ```bash
 python -m energyhub.demo --output outputs/demo
 ```
 
-96 labeled training episodes; 192 unlabeled pretraining episodes; 24 calibration, 24 test and 24 stress episodes; 12 hourly steps; 60 pretraining epochs; 100 fine-tuning epochs; three ensemble members; seed 42. Python 3.12.7, NumPy 1.26.4, SciPy 1.13.1 and CPU PyTorch 2.12.0 on Windows 11. Timing varies across hardware and runs.
+The run uses 96 labeled training episodes, 192 unlabeled pretraining episodes, and 24 episodes each for calibration, testing and stress testing. Each episode has 12 hourly steps. Training uses 60 pretraining epochs, 100 fine-tuning epochs, three ensemble members and seed 42. The environment is Python 3.12.7, NumPy 1.26.4, SciPy 1.13.1 and CPU PyTorch 2.12.0 on Windows 11.
 
 | Metric | In-distribution test | Cold/high-price stress |
 |---|---:|---:|
@@ -18,9 +18,9 @@ python -m energyhub.demo --output outputs/demo
 | Repaired mean cost gap to optimum | 14.45% | 22.99% |
 | Raw simultaneous interval coverage | 100% | 75% |
 
-The calibrated simultaneous radius is large: about 10.20 MW for flow channels and 10.20 MWh for SOC, with reference-unit normalization. High test coverage therefore does not imply sharp uncertainty estimates. Stress coverage declines below the nominal 90%, illustrating that calibration does not protect against arbitrary distribution shifts.
+The simultaneous radius is about 10.20 MW for flows and 10.20 MWh for SOC, using reference-unit normalization. This broad interval gives high test coverage but limited precision. Stress coverage falls to 75%, below the nominal 90%.
 
-## Pretraining ablation
+## Pretraining comparison
 
 | Test metric | Scratch single model | Pretrained single model | Pretrained 3-member ensemble |
 |---|---:|---:|---:|
@@ -28,12 +28,12 @@ The calibrated simultaneous radius is large: about 10.20 MW for flow channels an
 | Repaired flow MAE (MW) | 0.990 | 1.026 | 1.006 |
 | Repaired mean cost gap | 16.49% | 17.25% | 14.45% |
 
-**The single-model comparison does not show a pretraining advantage in this pilot.** Ensemble averaging lowers cost gap in this run but adds models and compute. A larger multi-seed data-efficiency experiment is needed before attributing any improvement to pretraining. The project implements the method and measures its limitations rather than asserting an unsupported research result.
+The pretrained single model has slightly higher flow MAE and cost gap than the scratch model. Ensemble averaging lowers cost gap in this run while adding models and compute. Repeated seeds and label-count comparisons are needed to separate pretraining effects from run variation.
 
-## Latency and operational meaning
+## Runtime and constraints
 
-Warm batched ensemble inference averaged about 0.137 ms per test episode. Direct LP solution averaged 0.792 ms per episode. Constraint repair averaged 3.145 ms per episode. These measurements cover different execution paths; a neural-forward-only timing is not a full operational speedup. On this small benchmark, inference plus repair is slower than directly solving the original LP.
+Warm batched ensemble inference averages 0.137 ms per test episode. Direct LP solution averages 0.792 ms and repair 3.145 ms per episode. Batch inference and individual optimizer calls include different overheads. On this model, prediction plus repair is slower than direct dispatch optimization.
 
-Repair satisfies only the equations and bounds of this linear single-hub model. It does not establish AC-network safety, pipe-pressure feasibility, security under contingencies or HIL readiness. Raw predictions were infeasible under the strict `1e-6` criterion, despite the physics penalty.
+Raw predictions fail the strict `1e-6` feasibility criterion despite the physics penalty. The repair LP satisfies the linear hub equations and bounds; network constraints and contingencies are outside that model.
 
-The complete workflow and checkpoints can be regenerated locally. Generated arrays and model weights are excluded from source control; this report and the exact measured JSON are included for review.
+The command regenerates arrays and Transformer checkpoints in the output directory. Those generated files are excluded from Git; the report and measured JSON are tracked.
